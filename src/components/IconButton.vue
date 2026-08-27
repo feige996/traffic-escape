@@ -7,13 +7,14 @@ defineProps<{
   disabled?: boolean
   active?: boolean
   tone?: 'default' | 'accent' | 'danger'
+  iconPlacement?: 'start' | 'end'
 }>()
 </script>
 
 <template>
   <button
     class="icon-button"
-    :class="[`is-${tone ?? 'default'}`, { 'is-active': active }]"
+    :class="[`is-${tone ?? 'default'}`, { 'is-active': active, 'is-icon-end': iconPlacement === 'end' }]"
     type="button"
     :aria-label="label"
     :title="label"
@@ -48,9 +49,9 @@ defineProps<{
 .icon-button.is-accent:hover:not(:disabled) { background: #115d65; }
 .icon-button.is-danger { color: #b94a48; }
 .icon-button.is-active { box-shadow: inset 0 0 0 2px #22a1a8; }
+.icon-button.is-icon-end > svg { order: 1; }
 
 @media (max-width: 560px) {
   .icon-button { min-width: 44px; padding: 0 10px; }
-  .icon-button__label { display: none; }
 }
 </style>

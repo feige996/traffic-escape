@@ -127,7 +127,7 @@ function goToOffset(offset: number): void {
             <span>{{ game.moveCount }} 步完成本关</span>
             <div class="success-actions">
               <IconButton :icon="History" label="回放本局" @click="showReplay" />
-              <IconButton :icon="ChevronRight" label="下一关" tone="accent" :disabled="levelIndex === levels.length - 1" @click="goToOffset(1)" />
+              <IconButton :icon="ChevronRight" label="下一关" icon-placement="end" tone="accent" :disabled="levelIndex === levels.length - 1" @click="goToOffset(1)" />
             </div>
           </div>
         </div>
@@ -171,16 +171,13 @@ function goToOffset(offset: number): void {
         </section>
 
         <section class="panel-block solution-block">
-          <div>
-            <p class="panel-label">解答</p>
-          </div>
           <IconButton :icon="Lightbulb" label="查看解答" tone="accent" @click="showSolution" />
         </section>
 
         <nav class="level-nav" aria-label="关卡切换">
           <IconButton :icon="ChevronLeft" label="上一关" :disabled="levelIndex <= 0" @click="goToOffset(-1)" />
           <span>{{ levelIndex + 1 }} / {{ levels.length }}</span>
-          <IconButton :icon="ChevronRight" label="下一关" :disabled="levelIndex >= levels.length - 1" @click="goToOffset(1)" />
+          <IconButton :icon="ChevronRight" label="下一关" icon-placement="end" :disabled="levelIndex >= levels.length - 1" @click="goToOffset(1)" />
         </nav>
       </aside>
     </section>
@@ -207,10 +204,10 @@ function goToOffset(offset: number): void {
 .board-wrap { position: relative; display: grid; place-items: center; min-height: 0; padding-right: 40px; }.success-overlay { position: absolute; z-index: 7; inset: 0 40px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; background: rgb(10 56 58 / 73%); color: #fff; text-align: center; border-radius: 7px; }.success-mark { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #f3c74b; color: #204f58; }.success-overlay strong { font-size: 24px; }.success-overlay > span:not(.success-mark) { color: #d7f0e8; font-size: 14px; }.success-actions { display: flex; gap: 8px; margin-top: 8px; }.success-actions :deep(.icon-button) { border-color: #fff; }.success-actions :deep(.is-accent) { border-color: #f3c74b; background: #f3c74b; color: #204f58; }
 
 .control-panel { border-top: 3px solid #e15b49; background: #f8fcfb; box-shadow: 0 9px 22px rgb(24 70 72 / 10%); }.panel-block { padding: 19px; border-bottom: 1px solid #d9e7e3; }.panel-block--selected { min-height: 145px; }.selected-summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 12px; color: #234b55; font-size: 13px; }.selected-summary strong { font-size: 15px; }.selected-summary > span:last-child { color: #6e8783; font-size: 12px; }.color-dot { display: block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgb(21 63 69 / 25%); }.nudge-controls { display: flex; gap: 8px; margin-top: 15px; }.nudge-controls :deep(.icon-button) { flex: 1; }.selection-empty { margin: 12px 0 0; color: #718a86; font-size: 13px; line-height: 1.65; }
-.command-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }.command-grid :deep(.icon-button) { justify-content: flex-start; }
-.solution-block { display: flex; align-items: end; justify-content: space-between; gap: 12px; }.solution-block :deep(.icon-button) { flex: none; white-space: nowrap; }
-.level-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 16px 19px; color: #63817d; font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; }.level-nav :deep(.icon-button) { min-width: 42px; padding: 0; }.level-nav :deep(.icon-button:last-child) { justify-self: end; }
+.command-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }.command-grid :deep(.icon-button) { justify-content: center; }
+.solution-block { display: flex; align-items: center; justify-content: flex-end; }.solution-block :deep(.icon-button) { flex: none; white-space: nowrap; }
+.level-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 16px 19px; color: #63817d; font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; }.level-nav :deep(.icon-button) { min-width: 42px; padding: 0; }
 
 @media (max-width: 900px) { .game-layout { grid-template-columns: 1fr; gap: 24px; }.control-panel { display: grid; grid-template-columns: 1.2fr 1fr 1fr; border-left: 3px solid #e15b49; border-top: 0; }.panel-block { border-bottom: 0; border-right: 1px solid #d9e7e3; }.level-nav { grid-column: 1 / -1; border-top: 1px solid #d9e7e3; padding: 12px 19px; }.board-wrap { max-width: 700px; margin: 0 auto; }.game-context { max-width: 700px; margin-left: auto; margin-right: auto; } }
-@media (max-width: 620px) { .game-header, .game-layout { width: min(100% - 28px, 1240px); }.game-header { height: 56px; }.game-title span, .back-link span { display: none; }.game-title strong { font-size: 15px; }.game-layout { padding: 24px 0 32px; }.game-context { margin: 0 46px 12px 20px; align-items: start; flex-direction: column; gap: 8px; }.game-context h1 { font-size: 23px; }.stats { font-size: 12px; }.board-wrap { padding-right: 42px; }.success-overlay { inset-right: 42px; }.success-overlay strong { font-size: 21px; }.success-actions :deep(.icon-button__label) { display: inline; }.control-panel { position: sticky; bottom: 0; z-index: 8; grid-template-columns: 1fr 1fr; box-shadow: 0 -5px 16px rgb(24 70 72 / 14%); }.panel-block { padding: 13px; }.panel-block--selected { display: none; }.solution-block { border-right: 0; }.solution-block :deep(.icon-button__label) { display: inline; }.command-grid { grid-template-columns: repeat(4, 1fr); margin-top: 0; }.command-grid :deep(.icon-button) { padding: 0; }.command-grid :deep(.icon-button__label) { display: none; }.panel-block:nth-child(2) { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid #d9e7e3; }.level-nav { display: none; } }
+@media (max-width: 620px) { .game-header, .game-layout { width: min(100% - 28px, 1240px); }.game-header { height: 56px; }.game-title span, .back-link span { display: none; }.game-title strong { font-size: 15px; }.game-layout { padding: 24px 0 32px; }.game-context { margin: 0 46px 12px 20px; align-items: start; flex-direction: column; gap: 8px; }.game-context h1 { font-size: 23px; }.stats { font-size: 12px; }.board-wrap { padding-right: 42px; }.success-overlay { inset-right: 42px; }.success-overlay strong { font-size: 21px; }.success-actions :deep(.icon-button__label) { display: inline; }.control-panel { position: sticky; bottom: 0; z-index: 8; grid-template-columns: 1fr 1fr; box-shadow: 0 -5px 16px rgb(24 70 72 / 14%); }.panel-block { padding: 13px; }.panel-block--selected { display: none; }.solution-block { grid-column: 1 / -1; justify-content: center; border-right: 0; }.solution-block :deep(.icon-button__label) { display: inline; }.command-grid { grid-template-columns: repeat(4, 1fr); margin-top: 0; }.command-grid :deep(.icon-button) { padding: 0; }.panel-block:nth-child(2) { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid #d9e7e3; }.level-nav { display: none; } }
 </style>
