@@ -150,9 +150,9 @@ onBeforeUnmount(cancelDrag)
   overflow: visible;
   border: 9px solid #8e613d;
   border-radius: 7px;
-  background-color: #c9905b;
-  background-image: url('../assets/road-texture.svg'), linear-gradient(to right, rgb(98 58 34 / 22%) 1px, transparent 1px), linear-gradient(to bottom, rgb(98 58 34 / 22%) 1px, transparent 1px);
-  background-size: 48px 48px, calc(100% / var(--board-size)) 100%, 100% calc(100% / var(--board-size));
+  background-color: #cd955e;
+  background-image: url('../assets/road-texture.svg'), linear-gradient(to right, transparent calc(100% - 2px), rgb(107 65 37 / 52%) calc(100% - 2px)), linear-gradient(to bottom, transparent calc(100% - 2px), rgb(107 65 37 / 52%) calc(100% - 2px));
+  background-size: 96px 96px, calc(100% / var(--board-size)) 100%, 100% calc(100% / var(--board-size));
   box-shadow: inset 0 0 0 3px rgb(255 221 161 / 30%), 0 9px 20px rgb(29 62 65 / 18%);
   touch-action: none;
 }

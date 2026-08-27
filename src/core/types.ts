@@ -2,6 +2,8 @@ export type Axis = 'horizontal' | 'vertical'
 
 export type PieceColor = 'red' | 'blue' | 'green' | 'yellow' | 'white' | string
 
+export type Difficulty = '入门' | '简单' | '进阶' | '挑战' | '大师'
+
 /** A movable vehicle or long block. Coordinates are zero-based. */
 export interface Piece {
   id: string
@@ -20,8 +22,18 @@ export interface Puzzle {
   size: number
   exitRow: number
   pieces: Piece[]
-  difficulty?: '入门' | '简单' | '进阶' | '挑战'
+  difficulty?: Difficulty
+  metrics?: DifficultyMetrics
   solution?: Move[]
+}
+
+/** BFS-verified data used to sort and present the static level catalogue. */
+export interface DifficultyMetrics {
+  minMoves: number
+  vehicleCount: number
+  longPieceCount: number
+  density: number
+  exploredStates: number
 }
 
 /** One continuous slide. Positive distances move right/down; negative move left/up. */
@@ -53,6 +65,8 @@ export interface SolveOptions {
   maxStates?: number
   maxDepth?: number
   maxDurationMs?: number
+  /** Offline catalogue validation can keep selected vehicles stationary. */
+  blockedPieceIds?: readonly string[]
 }
 
 export type SolveStatus = 'solved' | 'unsolved' | 'limit' | 'invalid'

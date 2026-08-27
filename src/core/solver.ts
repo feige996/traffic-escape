@@ -5,6 +5,7 @@ const DEFAULT_OPTIONS: Required<SolveOptions> = {
   maxStates: 100_000,
   maxDepth: 80,
   maxDurationMs: 2_500,
+  blockedPieceIds: [],
 }
 
 interface SearchNode {
@@ -29,6 +30,7 @@ export function solvePuzzle(puzzle: Puzzle, options: SolveOptions = {}): SolveRe
   }
 
   const limits = { ...DEFAULT_OPTIONS, ...options }
+  const blockedPieceIds = new Set(options.blockedPieceIds)
   const queue: SearchNode[] = [{ pieces: puzzle.pieces.map((piece) => ({ ...piece })), moves: [] }]
   const seen = new Set<string>([stateKey(puzzle.pieces)])
   const startedAt = Date.now()
@@ -49,6 +51,7 @@ export function solvePuzzle(puzzle: Puzzle, options: SolveOptions = {}): SolveRe
     }
 
     for (const piece of node.pieces) {
+      if (blockedPieceIds.has(piece.id)) continue
       for (const distance of getLegalDistances(puzzle, node.pieces, piece.id)) {
         const move = { pieceId: piece.id, distance }
         const nextState = applyMove(puzzle, node.pieces, move)

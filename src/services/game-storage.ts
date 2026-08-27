@@ -19,7 +19,7 @@ export interface SavedSession {
 }
 
 export interface SavedGameData {
-  version: 1
+  version: 3
   progress: Record<string, PuzzleProgress>
   sessions: Record<string, SavedSession>
 }
@@ -29,10 +29,10 @@ export interface GameStorage {
   save(data: SavedGameData): Promise<void>
 }
 
-const STORAGE_KEY = 'traffic-escape:v1'
+const STORAGE_KEY = 'traffic-escape:v3'
 
 export const emptySavedGameData = (): SavedGameData => ({
-  version: 1,
+  version: 3,
   progress: {},
   sessions: {},
 })
@@ -63,7 +63,7 @@ class BrowserGameStorage implements GameStorage {
 function isSavedGameData(value: unknown): value is SavedGameData {
   if (!value || typeof value !== 'object') return false
   const candidate = value as Partial<SavedGameData>
-  return candidate.version === 1 && typeof candidate.progress === 'object' && typeof candidate.sessions === 'object'
+  return candidate.version === 3 && typeof candidate.progress === 'object' && typeof candidate.sessions === 'object'
 }
 
 export const gameStorage: GameStorage = new BrowserGameStorage()

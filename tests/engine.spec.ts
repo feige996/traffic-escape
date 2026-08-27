@@ -9,8 +9,8 @@ import {
   solvePuzzle,
   validatePuzzle,
 } from '../src/core'
-import { levels } from '../src/data/levels'
-import type { Puzzle } from '../src/core'
+import { difficultyMoveRanges, levels, requiresEveryVehicle } from '../src/data/levels'
+import type { Difficulty, Puzzle } from '../src/core'
 
 const samplePuzzle: Puzzle = {
   id: 'sample',
@@ -109,6 +109,11 @@ describe('parking puzzle rule engine', () => {
     expect(result.reason).toContain('depth')
   })
 
+  it('can prove that a selected vehicle is indispensable by keeping it stationary', () => {
+    const result = solvePuzzle(samplePuzzle, { blockedPieceIds: ['blocker'] })
+    expect(result.status).toBe('unsolved')
+  })
+
   it('uses the configured board size rather than assuming a 6 by 6 board', () => {
     const largePuzzle: Puzzle = {
       id: 'large',
@@ -128,18 +133,79 @@ describe('parking puzzle rule engine', () => {
 })
 
 describe('built-in levels', () => {
-  it('contains twelve valid, solvable puzzles with verified step-by-step solutions', () => {
-    expect(levels).toHaveLength(12)
+  it('contains forty valid, solvable 6x6 puzzles with verified step-by-step solutions', () => {
+    expect(levels).toHaveLength(40)
+    expect(new Set(levels.map((level) => level.id)).size).toBe(40)
 
     for (const level of levels) {
+      expect(level.size, level.id).toBe(6)
       expect(validatePuzzle(level), level.id).toEqual({ valid: true, errors: [] })
       expect(level.solution, level.id).toBeDefined()
       const state = replayMoves(level, level.solution ?? [])
       expect(isSolved(state, level), level.id).toBe(true)
 
-      const result = solvePuzzle(level, { maxStates: 20_000, maxDepth: 40 })
+      const result = solvePuzzle(level, { maxStates: 300_000, maxDepth: 90, maxDurationMs: 5_000 })
       expect(result.status, level.id).toBe('solved')
       expect(result.moves).toHaveLength(level.solution?.length ?? 0)
     }
+  }, 30_000)
+
+  it('splits the fixed catalogue into five balanced difficulty tabs with measured metrics', () => {
+    const difficulties: Difficulty[] = ['入门', '简单', '进阶', '挑战', '大师']
+
+    for (const difficulty of difficulties) {
+      const grouped = levels.filter((level) => level.difficulty === difficulty)
+      expect(grouped, difficulty).toHaveLength(8)
+      const [minMoves, maxMoves] = difficultyMoveRanges[difficulty]
+      for (const level of grouped) {
+        expect(level.metrics?.minMoves, level.id).toBeGreaterThanOrEqual(minMoves)
+        expect(level.metrics?.minMoves, level.id).toBeLessThanOrEqual(maxMoves)
+      }
+    }
+
+    for (const level of levels) {
+      const metrics = level.metrics
+      expect(metrics, level.id).toBeDefined()
+      expect(metrics?.minMoves, level.id).toBe(level.solution?.length)
+      expect(metrics?.vehicleCount, level.id).toBe(level.pieces.length)
+      expect(metrics?.longPieceCount, level.id).toBe(level.pieces.filter((piece) => piece.length >= 3).length)
+      expect(metrics?.density, level.id).toBe(
+        level.pieces.reduce((total, piece) => total + piece.length, 0) / (level.size * level.size),
+      )
+      expect(metrics?.exploredStates, level.id).toBeGreaterThan(0)
+    }
+  })
+
+  it('contains no repeated or mirrored board layouts', () => {
+    const layouts = levels.map((level) => canonicalLayout(level))
+    expect(new Set(layouts)).toHaveLength(levels.length)
+  })
+
+  it('requires every vehicle in challenge and master solutions', () => {
+    const strictLevels = levels.filter((level) => requiresEveryVehicle(level.difficulty))
+    expect(strictLevels).toHaveLength(16)
+
+    for (const level of strictLevels) {
+      const movedPieces = new Set((level.solution ?? []).map((move) => move.pieceId))
+      expect(movedPieces.size, level.id).toBe(level.pieces.length)
+    }
   })
 })
+
+function canonicalLayout(puzzle: Puzzle): string {
+  const variants = [false, true].flatMap((mirrorX) => [false, true].map((mirrorY) => {
+    const pieces = puzzle.pieces
+      .map((piece) => {
+        const x = mirrorX
+          ? piece.axis === 'horizontal' ? puzzle.size - piece.x - piece.length : puzzle.size - piece.x - 1
+          : piece.x
+        const y = mirrorY
+          ? piece.axis === 'vertical' ? puzzle.size - piece.y - piece.length : puzzle.size - piece.y - 1
+          : piece.y
+        return `${piece.isTarget ? 'target' : 'car'}:${piece.axis}:${piece.length}:${x},${y}`
+      })
+      .sort()
+    return pieces.join('|')
+  }))
+  return variants.sort()[0]
+}

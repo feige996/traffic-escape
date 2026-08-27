@@ -18,6 +18,8 @@ export type {
   Axis,
   BoardState,
   Cell,
+  Difficulty,
+  DifficultyMetrics,
   Move,
   Piece,
   PieceColor,
